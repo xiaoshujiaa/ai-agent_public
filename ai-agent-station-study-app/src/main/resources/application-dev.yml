@@ -32,7 +32,7 @@ spring:
   ai:
     openai:
       base-url: https://apis.itedus.cn
-      api-key: sk-63b2LihHwKXMjCFQB3C501FeD20b47F68a7270992eC47d02
+      api-key: sk-vo81adWzUz1G0LBQ1cF1B804A1E04aCdA3B3Cc8285B2C70a
 
 # MyBatis 配置【如需使用记得打开】
 #mybatis:
