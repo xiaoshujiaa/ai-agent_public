@@ -57,7 +57,7 @@ public class AiAgentMCPESTest {
 
         OpenAiApi openAiApi = OpenAiApi.builder()
                 .baseUrl("https://apis.itedus.cn")
-                .apiKey("sk-vo81adWzUz1G0LBQ1cF1B804A1E04aCdA3B3Cc8285B2C70a")
+                .apiKey("sk-iL1clxGn4nsegwFS8822Ba0eB5D1461eA0845360Eb9fFfFc")
                 .completionsPath("v1/chat/completions")
                 .embeddingsPath("v1/embeddings")
                 .build();
@@ -76,7 +76,7 @@ public class AiAgentMCPESTest {
         Prompt prompt = Prompt.builder()
                 .messages(new UserMessage(
                         """
-                                有哪些工具可以使用
+                                我需要查询限流用户，请先根据MCP能力，编写一套提示词。之后我会根据提示词步骤执行。
                                 """))
                 .build();
 
@@ -92,7 +92,7 @@ public class AiAgentMCPESTest {
                         """ 
                                 查询xfg01日志，DSL 语句；
                                 {
-                                  `index`: `springboot-logstash-2025.06.07`,
+                                  `index`: `group-buy-market-log-2025.06.08`,
                                   `queryBody`: {
                                     `size`: 10,
                                     `sort`: [
