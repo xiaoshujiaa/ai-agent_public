@@ -37,6 +37,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 
+/**
+ * 结合于拼团项目，使用了 ELK 做的结合使用。
+ * 如果没有学习拼团项目，可以独立部署ELK验证；https://bugstack.cn/md/road-map/elk.html
+ */
 @Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest
