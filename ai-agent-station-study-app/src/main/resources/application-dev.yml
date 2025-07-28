@@ -44,7 +44,7 @@ spring:
   ai:
     openai:
       base-url: https://apis.itedus.cn
-      api-key: sk-APbqWsWstZbd85nR5fE5Cd7b91A24f31B9598c35Ce9c69A5
+      api-key: sk-sLvFUs1wSIgtbWcE03464f199d254cFcA3A5F2A353C8EdDe
 
 # 日志
 logging:

@@ -39,7 +39,7 @@ public class AiAgentStepTest {
 
         OpenAiApi openAiApi = OpenAiApi.builder()
                 .baseUrl("https://apis.itedus.cn")
-                .apiKey("sk-iL1clxGn4nsegwFS8822Ba0eB5D1461eA0845360Eb9fFfFc")
+                .apiKey("sk-sLvFUs1wSIgtbWcE03464f199d254cFcA3A5F2A353C8EdDe")
                 .completionsPath("v1/chat/completions")
                 .embeddingsPath("v1/embeddings")
                 .build();
@@ -61,7 +61,7 @@ public class AiAgentStepTest {
     public McpSyncClient stdioMcpClientElasticsearch() {
 
         Map<String, String> env = new HashMap<>();
-        env.put("ES_URL", "http://127.0.0.1:9200");
+        env.put("ES_URL", "http://192.168.1.108:9200");
         env.put("ES_API_KEY", "none");
 
         var stdioParams = ServerParameters.builder("npx")
