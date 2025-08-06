@@ -1,9 +1,9 @@
-package cn.bugstack.ai.domain.agent.service.execute;
+package cn.bugstack.ai.domain.agent.service.execute.auto.step;
 
 import cn.bugstack.ai.domain.agent.model.entity.ExecuteCommandEntity;
 import cn.bugstack.ai.domain.agent.model.valobj.AiAgentClientFlowConfigVO;
 import cn.bugstack.ai.domain.agent.model.valobj.enums.AiClientTypeEnumVO;
-import cn.bugstack.ai.domain.agent.service.execute.factory.DefaultExecuteStrategyFactory;
+import cn.bugstack.ai.domain.agent.service.execute.auto.step.factory.DefaultAutoAgentExecuteStrategyFactory;
 import cn.bugstack.wrench.design.framework.tree.StrategyHandler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class Step4LogExecutionSummaryNode extends AbstractExecuteSupport {
 
     @Override
-    protected String doApply(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
+    protected String doApply(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
         log.info("\n📊 === 执行第 {} 步 ===", dynamicContext.getStep());
 
         // 第四阶段：执行总结
@@ -40,7 +40,7 @@ public class Step4LogExecutionSummaryNode extends AbstractExecuteSupport {
     }
 
     @Override
-    public StrategyHandler<ExecuteCommandEntity, DefaultExecuteStrategyFactory.DynamicContext, String> get(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
+    public StrategyHandler<ExecuteCommandEntity, DefaultAutoAgentExecuteStrategyFactory.DynamicContext, String> get(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
         // 总结节点是最后一个节点，返回null表示执行结束
         return defaultStrategyHandler;
     }
@@ -68,7 +68,7 @@ public class Step4LogExecutionSummaryNode extends AbstractExecuteSupport {
     /**
      * 生成最终总结报告
      */
-    private void generateFinalReport(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) {
+    private void generateFinalReport(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) {
         try {
             log.info("\n--- 生成未完成任务的总结报告 ---");
             

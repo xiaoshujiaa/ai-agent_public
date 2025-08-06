@@ -1,11 +1,10 @@
-package cn.bugstack.ai.domain.agent.service.execute;
+package cn.bugstack.ai.domain.agent.service.execute.auto.step;
 
 import cn.bugstack.ai.domain.agent.model.entity.ExecuteCommandEntity;
 import cn.bugstack.ai.domain.agent.model.valobj.AiAgentClientFlowConfigVO;
 import cn.bugstack.ai.domain.agent.model.valobj.enums.AiClientTypeEnumVO;
-import cn.bugstack.ai.domain.agent.service.execute.factory.DefaultExecuteStrategyFactory;
+import cn.bugstack.ai.domain.agent.service.execute.auto.step.factory.DefaultAutoAgentExecuteStrategyFactory;
 import cn.bugstack.wrench.design.framework.tree.StrategyHandler;
-import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.stereotype.Service;
@@ -21,7 +20,7 @@ import org.springframework.stereotype.Service;
 public class Step2PrecisionExecutorNode extends AbstractExecuteSupport{
 
     @Override
-    protected String doApply(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
+    protected String doApply(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
         log.info("\n⚡ 阶段2: 精准任务执行");
         
         // 从动态上下文中获取分析结果
@@ -78,7 +77,7 @@ public class Step2PrecisionExecutorNode extends AbstractExecuteSupport{
     }
 
     @Override
-    public StrategyHandler<ExecuteCommandEntity, DefaultExecuteStrategyFactory.DynamicContext, String> get(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
+    public StrategyHandler<ExecuteCommandEntity, DefaultAutoAgentExecuteStrategyFactory.DynamicContext, String> get(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) throws Exception {
         return getBean("step3QualitySupervisorNode");
     }
     

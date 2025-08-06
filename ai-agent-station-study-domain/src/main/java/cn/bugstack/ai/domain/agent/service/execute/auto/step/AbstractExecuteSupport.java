@@ -1,10 +1,10 @@
-package cn.bugstack.ai.domain.agent.service.execute;
+package cn.bugstack.ai.domain.agent.service.execute.auto.step;
 
 import cn.bugstack.ai.domain.agent.adapter.repository.IAgentRepository;
 import cn.bugstack.ai.domain.agent.model.entity.ExecuteCommandEntity;
 import cn.bugstack.ai.domain.agent.model.valobj.enums.AiAgentEnumVO;
 import cn.bugstack.ai.domain.agent.service.armory.AbstractArmorySupport;
-import cn.bugstack.ai.domain.agent.service.execute.factory.DefaultExecuteStrategyFactory;
+import cn.bugstack.ai.domain.agent.service.execute.auto.step.factory.DefaultAutoAgentExecuteStrategyFactory;
 import cn.bugstack.wrench.design.framework.tree.AbstractMultiThreadStrategyRouter;
 import jakarta.annotation.Resource;
 import org.slf4j.Logger;
@@ -19,9 +19,9 @@ import java.util.concurrent.TimeoutException;
  * @author xiaofuge bugstack.cn @小傅哥
  * 2025/7/27 16:48
  */
-public abstract class AbstractExecuteSupport extends AbstractMultiThreadStrategyRouter<ExecuteCommandEntity, DefaultExecuteStrategyFactory.DynamicContext, String> {
+public abstract class AbstractExecuteSupport extends AbstractMultiThreadStrategyRouter<ExecuteCommandEntity, DefaultAutoAgentExecuteStrategyFactory.DynamicContext, String> {
 
-    private final Logger log = LoggerFactory.getLogger(AbstractArmorySupport.class);
+    private final Logger log = LoggerFactory.getLogger(AbstractExecuteSupport.class);
 
     @Resource
     protected ApplicationContext applicationContext;
@@ -33,7 +33,7 @@ public abstract class AbstractExecuteSupport extends AbstractMultiThreadStrategy
     public static final String CHAT_MEMORY_RETRIEVE_SIZE_KEY = "chat_memory_response_size";
 
     @Override
-    protected void multiThread(ExecuteCommandEntity requestParameter, DefaultExecuteStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
+    protected void multiThread(ExecuteCommandEntity requestParameter, DefaultAutoAgentExecuteStrategyFactory.DynamicContext dynamicContext) throws ExecutionException, InterruptedException, TimeoutException {
 
     }
 
