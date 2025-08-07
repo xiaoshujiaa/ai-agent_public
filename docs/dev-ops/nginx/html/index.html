@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Auto Agent 智能对话</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Markdown渲染库 -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+    <!-- 代码高亮库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <style>
+        /* CSS Variables for a clean, modern palette */
+        :root {
+            --bg-primary: #f8f9fa; /* Light background */
+            --bg-secondary: #e9ecef; /* Slightly darker background for chat area */
+            --text-primary: #212529; /* Dark text */
+            --text-secondary: #495057; /* Muted text for labels/placeholders */
+            --border-color: #dee2e6; /* Light border */
+            --accent-color: #007bff; /* Primary blue accent */
+            --accent-light: #e7f3ff; /* Light blue for AI messages */
+            --user-message-bg: #d1e7dd; /* Light green for user messages */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08); /* Subtle shadow */
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1); /* Medium shadow */
+            --border-radius-sm: 8px;
+            --border-radius-md: 12px;
+            --border-radius-lg: 20px;
+            --transition-fast: all 0.15s ease-in-out;
+            --transition-normal: all 0.3s ease-in-out;
+        }
+
+        /* Base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-primary);
+            overflow: hidden; /* Prevent scrollbars from background effects */
+        }
+
+        /* Main container for the chat application */
+        .container {
+            background-color: #ffffff;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 900px; /* Optimized width for chat interface */
+            height: 90vh; /* Adjusted height for better fit */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            animation: fadeIn 0.5s ease-out; /* Smooth entry animation */
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header styling */
+        .header {
+            background-color: var(--accent-color);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.9;
+        }
+
+        /* Chat area layout */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            overflow: hidden;
+            background-color: var(--bg-secondary);
+        }
+
+        /* Messages container */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            border-radius: var(--border-radius-md);
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            box-shadow: inset var(--shadow-sm); /* Inner shadow for depth */
+            scrollbar-width: thin; /* Firefox scrollbar */
+            scrollbar-color: var(--border-color) transparent; /* Firefox scrollbar color */
+        }
+
+        /* Webkit scrollbar styling */
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        /* Individual message styling */
+        .message {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            animation: messageSlideIn 0.3s ease-out; /* Message entry animation */
+        }
+
+        /* 阶段标识样式 */
+        .stage-indicator {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+            text-transform: uppercase;
+        }
+
+        .stage-analysis {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .stage-execution {
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .stage-supervision {
+            background-color: #fff3e0;
+            color: #f57c00;
+        }
+
+        .stage-summary {
+            background-color: #e8f5e8;
+            color: #388e3c;
+        }
+
+        .stage-error {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+
+        /* 子类型标识样式 */
+        .sub-type-indicator {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 500;
+            margin-left: 4px;
+            background-color: rgba(0, 0, 0, 0.1);
+            color: rgba(0, 0, 0, 0.7);
+        }
+
+        /* Markdown内容样式 */
+        .markdown-content {
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .markdown-content h1,
+        .markdown-content h2,
+        .markdown-content h3,
+        .markdown-content h4,
+        .markdown-content h5,
+        .markdown-content h6 {
+            margin: 16px 0 8px 0;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .markdown-content h1 { font-size: 1.5em; }
+        .markdown-content h2 { font-size: 1.3em; }
+        .markdown-content h3 { font-size: 1.2em; }
+        .markdown-content h4 { font-size: 1.1em; }
+
+        .markdown-content p {
+            margin: 8px 0;
+        }
+
+        .markdown-content ul,
+        .markdown-content ol {
+            margin: 8px 0;
+            padding-left: 20px;
+        }
+
+        .markdown-content li {
+            margin: 4px 0;
+        }
+
+        .markdown-content blockquote {
+            border-left: 4px solid #3498db;
+            margin: 16px 0;
+            padding: 8px 16px;
+            background: #f8f9fa;
+            color: #555;
+            font-style: italic;
+        }
+
+        .markdown-content code {
+            background: #f1f3f4;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #d73a49;
+        }
+
+        .markdown-content pre {
+            background: #f6f8fa;
+            border: 1px solid #e1e4e8;
+            border-radius: 6px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        .markdown-content pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+            font-size: 0.85em;
+        }
+
+        .markdown-content table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+        }
+
+        .markdown-content th,
+        .markdown-content td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .markdown-content th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .markdown-content a {
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .markdown-content a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-content strong {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .markdown-content em {
+            font-style: italic;
+            color: #555;
+        }
+
+        @keyframes messageSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Message avatar */
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0; /* Prevent shrinking */
+            margin-right: 10px;
+        }
+
+        /* Message content bubble */
+        .message-content {
+            padding: 12px 18px;
+            border-radius: var(--border-radius-md);
+            max-width: 80%;
+            word-wrap: break-word;
+            line-height: 1.5;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* User message specific styles */
+        .user-message {
+            justify-content: flex-end; /* Align to right */
+        }
+
+        .user-message .message-avatar {
+            order: 2; /* Move avatar to the right */
+            margin-right: 0;
+            margin-left: 10px;
+            background-color: #6c757d; /* Darker gray for user */
+        }
+
+        .user-message .message-content {
+            background-color: var(--user-message-bg);
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px; /* Slightly different corner for visual flair */
+        }
+
+        /* AI message specific styles */
+        .ai-message .message-content {
+            background-color: var(--accent-light);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px; /* Slightly different corner for visual flair */
+        }
+
+        .message-content strong {
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: block;
+            color: var(--text-secondary); /* Muted label for sender */
+        }
+
+        /* Input section layout */
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Controls (dropdowns) styling */
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 15px;
+            background-color: #ffffff;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 120px;
+        }
+
+        .control-group label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        select {
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            background-color: #ffffff;
+            color: var(--text-primary);
+            transition: var(--transition-fast);
+            font-weight: 500;
+            appearance: none; /* Remove default dropdown arrow */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23495057' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); /* Custom SVG arrow */
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25); /* Focus ring */
+        }
+
+        /* Message input and send button */
+        .message-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            font-size: 16px;
+            background-color: #ffffff;
+            color: var(--text-primary);
+            transition: var(--transition-fast);
+            box-shadow: var(--shadow-sm);
+        }
+
+        #messageInput:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+        }
+
+        #messageInput::placeholder {
+            color: var(--text-secondary);
+        }
+
+        #sendBtn {
+            padding: 14px 28px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-lg);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #sendBtn:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
+            transform: translateY(-1px); /* Slight lift effect */
+        }
+
+        #sendBtn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+
+        #sendBtn:disabled {
+            background-color: #adb5bd; /* Muted color when disabled */
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-top: 2px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Session status display */
+        .status {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 8px;
+            background-color: #ffffff;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                height: 98vh; /* Almost full screen on mobile */
+                max-width: 100%;
+                border-radius: 0; /* No rounded corners on full-width mobile */
+            }
+            .header {
+                padding: 20px;
+                border-radius: 0;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .chat-area {
+                padding: 15px;
+            }
+            .messages {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+            .message-content {
+                max-width: 90%; /* Allow messages to take more width */
+            }
+            .controls {
+                flex-direction: column; /* Stack controls vertically */
+                align-items: stretch;
+                gap: 10px;
+                padding: 10px;
+            }
+            .control-group {
+                width: 100%;
+                min-width: auto;
+            }
+            #messageInput {
+                font-size: 15px;
+                padding: 12px 18px;
+            }
+            #sendBtn {
+                padding: 12px 24px;
+                font-size: 15px;
+            }
+            .status {
+                margin-top: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .message-input {
+                flex-direction: column; /* Stack input and button */
+                gap: 8px;
+            }
+            #sendBtn {
+                width: 100%; /* Full width button */
+            }
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 12px;
+            }
+            .message-content {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Auto Agent</h1>
+            <p>智能对话助手 - 实时流式交互体验</p>
+        </div>
+        <div class="chat-area">
+            <div class="messages" id="messages">
+                <div class="message ai-message">
+                    <div class="message-avatar">AI</div>
+                    <div class="message-content">
+                        <strong>AI助手:</strong> <span class="ai-content">您好！我是AI Auto Agent智能对话助手，请选择智能体类型并输入您的问题，我将为您提供实时的智能回答。</span>
+                    </div>
+                </div>
+            </div>
+            <div class="loading" id="loading">
+                AI正在思考中，请稍候...
+            </div>
+            <div class="input-section">
+                <div class="controls">
+                    <div class="control-group">
+                        <label for="aiAgentSelect">智能体类型</label>
+                        <select id="aiAgentSelect">
+                            <option value="3">智能对话体（Auto）</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="maxStepSelect">最大执行步数</label>
+                        <select id="maxStepSelect">
+                            <option value="1">1步</option>
+                            <option value="2">2步</option>
+                            <option value="3" selected>3步</option>
+                            <option value="5">5步</option>
+                            <option value="10">10步</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="message-input">
+                    <input type="text" id="messageInput" placeholder="请输入您的问题..." maxlength="1000">
+                    <button id="sendBtn" onclick="sendMessage()">发送</button>
+                </div>
+            </div>
+            <div class="status" id="status">
+                会话ID: <span id="sessionId"></span>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 生成唯一的会话ID
+        const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        document.getElementById('sessionId').textContent = sessionId;
+
+        let isConnected = false;
+        let eventSource = null; // Placeholder, not actively used in this client-side SSE example
+        let currentStepMessages = new Map(); // 存储当前步骤的消息容器
+
+        // 配置marked选项
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    try {
+                        return hljs.highlight(code, { language: lang }).value;
+                    } catch (err) {}
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+
+        // 阶段类型映射
+        const stageTypeMap = {
+            'analysis': { name: '分析阶段', icon: '🎯', class: 'stage-analysis' },
+            'execution': { name: '执行阶段', icon: '⚡', class: 'stage-execution' },
+            'supervision': { name: '监督阶段', icon: '🔍', class: 'stage-supervision' },
+            'summary': { name: '总结阶段', icon: '📊', class: 'stage-summary' },
+            'error': { name: '错误信息', icon: '❌', class: 'stage-error' },
+            'complete': { name: '完成', icon: '✅', class: 'stage-summary' }
+        };
+
+        // 子类型映射
+        const subTypeMap = {
+            // 分析阶段子类型
+            'analysis_status': '任务状态',
+            'analysis_history': '历史评估',
+            'analysis_strategy': '执行策略',
+            'analysis_progress': '完成度',
+            'analysis_task_status': '任务状态',
+            // 执行阶段子类型
+            'execution_target': '执行目标',
+            'execution_process': '执行过程',
+            'execution_result': '执行结果',
+            'execution_quality': '质量检查',
+            // 监督阶段子类型
+            'assessment': '质量评估',
+            'issues': '问题识别',
+            'suggestions': '改进建议',
+            'score': '质量评分',
+            'pass': '检查结果',
+            // 总结阶段子类型
+            'completed_work': '已完成工作',
+            'incomplete_reasons': '未完成原因',
+            'suggestions': '改进建议',
+            'evaluation': '效果评估',
+            'summary_overview': '总结概览'
+        };
+
+        // 发送消息
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+
+            if (!message) {
+                alert('请输入消息内容');
+                return;
+            }
+
+            if (isConnected) {
+                alert('正在处理中，请稍候...');
+                return;
+            }
+
+            // 显示用户消息
+            addMessage(message, 'user');
+
+            // 清空输入框
+            messageInput.value = '';
+
+            // 禁用发送按钮
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+
+            // 显示加载状态
+            document.getElementById('loading').style.display = 'block';
+
+            // 准备请求数据
+            const requestData = {
+                aiAgentId: document.getElementById('aiAgentSelect').value,
+                message: message,
+                sessionId: sessionId,
+                maxStep: parseInt(document.getElementById('maxStepSelect').value)
+            };
+
+            // 发送POST请求
+            fetch('http://localhost:8091/api/v1/agent/auto_agent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'text/event-stream'
+                },
+                body: JSON.stringify(requestData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('网络请求失败: ' + response.status);
+                }
+
+                // 处理流式响应
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+
+                // 清空当前步骤消息缓存
+                currentStepMessages.clear();
+
+                isConnected = true;
+
+                function readStream() {
+                    reader.read().then(({ done, value }) => {
+                        if (done) {
+                            // Stream ended
+                            isConnected = false;
+                            sendBtn.disabled = false;
+                            document.getElementById('loading').style.display = 'none';
+                            // 添加完成标识
+                            addStageMessage('complete', null, '任务执行完成', null);
+                            return;
+                        }
+
+                        // Decode data chunk
+                        const chunk = decoder.decode(value, { stream: true });
+
+                        // Process server-sent event stream data
+                        const lines = chunk.split('\n');
+                        for (let line of lines) {
+                            if (line.startsWith('data: ')) {
+                                const data = line.substring(6).trim();
+                                if (data && data !== '[DONE]') {
+                                    try {
+                                        // Try to parse JSON data
+                                        const jsonData = JSON.parse(data);
+                                        handleSSEMessage(jsonData);
+                                    } catch (e) {
+                                        // If not JSON, treat as plain text
+                                        console.warn('无法解析JSON数据:', data);
+                                        addStageMessage('error', null, data, null);
+                                    }
+                                    // Scroll to bottom after adding content
+                                    scrollToBottom();
+                                }
+                            }
+                        }
+                        // Continue reading the stream
+                        readStream();
+                    }).catch(error => {
+                        console.error('读取流数据错误:', error);
+                        isConnected = false;
+                        sendBtn.disabled = false;
+                        document.getElementById('loading').style.display = 'none';
+                        addStageMessage('error', null, '连接中断，请重试', null);
+                    });
+                }
+                readStream();
+            })
+            .catch(error => {
+                console.error('请求错误:', error);
+                isConnected = false;
+                sendBtn.disabled = false;
+                document.getElementById('loading').style.display = 'none';
+                addStageMessage('error', null, '请求失败: ' + error.message, null);
+            });
+        }
+
+        // 处理SSE消息
+        function handleSSEMessage(jsonData) {
+            const { type, subType, step, content, completed, timestamp, sessionId } = jsonData;
+            
+            if (!content || content.trim() === '') {
+                return; // 忽略空内容
+            }
+
+            // 根据type和subType添加消息
+            addStageMessage(type, subType, content, step);
+        }
+
+        // 添加阶段消息
+        function addStageMessage(type, subType, content, step) {
+            const messagesDiv = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message ai-message';
+
+            // 获取阶段信息
+            const stageInfo = stageTypeMap[type] || { name: type, icon: '📝', class: 'stage-analysis' };
+            const subTypeName = subType ? subTypeMap[subType] || subType : '';
+
+            // 构建标识标签
+            let indicators = `<span class="stage-indicator ${stageInfo.class}">${stageInfo.icon} ${stageInfo.name}</span>`;
+            if (subTypeName) {
+                indicators += `<span class="sub-type-indicator">${subTypeName}</span>`;
+            }
+            if (step) {
+                indicators += `<span class="sub-type-indicator">第${step}步</span>`;
+            }
+
+            // 渲染Markdown内容
+            const renderedContent = marked.parse(content);
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <strong>AI助手:</strong> ${indicators}
+                    <div class="markdown-content">${renderedContent}</div>
+                </div>
+            `;
+            
+            messagesDiv.appendChild(messageDiv);
+            
+            // 高亮代码块
+            messageDiv.querySelectorAll('pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            
+            scrollToBottom();
+            return messageDiv;
+        }
+
+        // Add user message to chat area
+        function addMessage(content, type) {
+            if (type === 'user') {
+                const messagesDiv = document.getElementById('messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message user-message';
+
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">您</div>
+                    <div class="message-content">
+                        <strong>您:</strong>
+                        <span class="ai-content">${content}</span>
+                    </div>
+                `;
+                messagesDiv.appendChild(messageDiv);
+                scrollToBottom();
+                return messageDiv;
+            } else {
+                // AI消息使用addStageMessage处理
+                return addStageMessage('analysis', null, content, null);
+            }
+        }
+
+        // Scroll to bottom of messages
+        function scrollToBottom() {
+            const messagesDiv = document.getElementById('messages');
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Send message on Enter key press
+        document.getElementById('messageInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Focus input on page load
+        window.addEventListener('load', function() {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>
