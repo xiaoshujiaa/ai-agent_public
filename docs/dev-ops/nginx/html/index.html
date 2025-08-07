@@ -41,27 +41,21 @@
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-primary);
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
+            margin: 0;
+            padding: 0;
             color: var(--text-primary);
-            overflow: hidden; /* Prevent scrollbars from background effects */
+            overflow: hidden;
         }
 
         /* Main container for the chat application */
         .container {
             background-color: #ffffff;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--shadow-md);
-            width: 100%;
-            max-width: 900px; /* Optimized width for chat interface */
-            height: 90vh; /* Adjusted height for better fit */
+            width: 100vw;
+            height: 100vh;
             display: flex;
             flex-direction: column;
             overflow: hidden;
             position: relative;
-            animation: fadeIn 0.5s ease-out; /* Smooth entry animation */
         }
 
         @keyframes fadeIn {
@@ -73,59 +67,108 @@
         .header {
             background-color: var(--accent-color);
             color: white;
-            padding: 25px 30px;
+            padding: 15px 30px;
             text-align: center;
-            border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
             box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
         }
 
         .header h1 {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: 700;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
         }
 
         .header p {
-            font-size: 15px;
+            font-size: 14px;
             opacity: 0.9;
+            margin: 0;
         }
 
-        /* Chat area layout */
-        .chat-area {
+        /* Main content area layout */
+        .main-content {
             flex: 1;
             display: flex;
-            flex-direction: column;
-            padding: 25px;
             overflow: hidden;
             background-color: var(--bg-secondary);
         }
 
-        /* Messages container */
-        .messages {
+        /* Left panel - thinking process */
+        .left-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid var(--border-color);
+            background-color: #ffffff;
+        }
+
+        .left-panel-header {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .thinking-messages {
             flex: 1;
             overflow-y: auto;
             padding: 15px;
-            border-radius: var(--border-radius-md);
-            background-color: #ffffff;
-            border: 1px solid var(--border-color);
-            margin-bottom: 20px;
-            box-shadow: inset var(--shadow-sm); /* Inner shadow for depth */
-            scrollbar-width: thin; /* Firefox scrollbar */
-            scrollbar-color: var(--border-color) transparent; /* Firefox scrollbar color */
         }
 
-        /* Webkit scrollbar styling */
-        .messages::-webkit-scrollbar {
+        /* Right panel - final results */
+        .right-panel {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background-color: #ffffff;
+        }
+
+        .right-panel-header {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .result-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        /* Input area at bottom */
+        .input-area {
+            flex-shrink: 0;
+            padding: 20px;
+            background-color: #ffffff;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Scrollbar styling for message containers */
+        .thinking-messages::-webkit-scrollbar,
+        .result-messages::-webkit-scrollbar {
             width: 6px;
         }
 
-        .messages::-webkit-scrollbar-track {
+        .thinking-messages::-webkit-scrollbar-track,
+        .result-messages::-webkit-scrollbar-track {
             background: transparent;
         }
 
-        .messages::-webkit-scrollbar-thumb {
+        .thinking-messages::-webkit-scrollbar-thumb,
+        .result-messages::-webkit-scrollbar-thumb {
             background: var(--border-color);
             border-radius: 3px;
+        }
+
+        .thinking-messages,
+        .result-messages {
+            scrollbar-width: thin; /* Firefox scrollbar */
+            scrollbar-color: var(--border-color) transparent; /* Firefox scrollbar color */
         }
 
         /* Individual message styling */
@@ -513,36 +556,36 @@
 
         /* Responsive adjustments */
         @media (max-width: 768px) {
-            body {
-                padding: 10px;
+            .main-content {
+                flex-direction: column; /* Stack panels vertically on mobile */
             }
-            .container {
-                height: 98vh; /* Almost full screen on mobile */
-                max-width: 100%;
-                border-radius: 0; /* No rounded corners on full-width mobile */
+            .left-panel,
+            .right-panel {
+                width: 100%;
+                height: 50vh; /* Each panel takes half the height */
             }
-            .header {
-                padding: 20px;
-                border-radius: 0;
+            .left-panel {
+                border-right: none;
+                border-bottom: 2px solid var(--border-color);
             }
             .header h1 {
-                font-size: 24px;
+                font-size: 20px;
             }
-            .chat-area {
-                padding: 15px;
+            .header p {
+                font-size: 12px;
             }
-            .messages {
+            .thinking-messages,
+            .result-messages {
                 padding: 10px;
-                margin-bottom: 15px;
             }
             .message-content {
-                max-width: 90%; /* Allow messages to take more width */
+                max-width: 95%; /* Allow messages to take more width */
             }
             .controls {
                 flex-direction: column; /* Stack controls vertically */
                 align-items: stretch;
                 gap: 10px;
-                padding: 10px;
+                padding: 15px;
             }
             .control-group {
                 width: 100%;
@@ -556,12 +599,16 @@
                 padding: 12px 24px;
                 font-size: 15px;
             }
-            .status {
-                margin-top: 10px;
+            .input-area {
+                padding: 15px;
             }
         }
 
         @media (max-width: 480px) {
+            .left-panel,
+            .right-panel {
+                height: 45vh; /* Slightly smaller on very small screens */
+            }
             .message-input {
                 flex-direction: column; /* Stack input and button */
                 gap: 8px;
@@ -575,6 +622,11 @@
                 font-size: 12px;
             }
             .message-content {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            .left-panel-header,
+            .right-panel-header {
                 padding: 10px 15px;
                 font-size: 14px;
             }
@@ -587,15 +639,38 @@
             <h1>🤖 AI Auto Agent</h1>
             <p>智能对话助手 - 实时流式交互体验</p>
         </div>
-        <div class="chat-area">
-            <div class="messages" id="messages">
-                <div class="message ai-message">
-                    <div class="message-avatar">AI</div>
-                    <div class="message-content">
-                        <strong>AI助手:</strong> <span class="ai-content">您好！我是AI Auto Agent智能对话助手，请选择智能体类型并输入您的问题，我将为您提供实时的智能回答。</span>
+        <div class="main-content">
+            <!-- 左侧思考过程面板 -->
+            <div class="left-panel">
+                <div class="left-panel-header">
+                    🧠 AI思考执行过程
+                </div>
+                <div class="thinking-messages" id="thinkingMessages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-content">
+                            <strong>AI助手:</strong> <span class="ai-content">您好！我是AI Auto Agent智能对话助手，请在右侧输入您的问题，我将在这里展示思考和执行过程。</span>
+                        </div>
                     </div>
                 </div>
             </div>
+            <!-- 右侧结果面板 -->
+            <div class="right-panel">
+                <div class="right-panel-header">
+                    📋 最终执行结果
+                </div>
+                <div class="result-messages" id="resultMessages">
+                    <div class="message ai-message">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-content">
+                            <strong>AI助手:</strong> <span class="ai-content">这里将显示AI的最终执行结果和总结。</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 底部输入区域 -->
+        <div class="input-area">
             <div class="loading" id="loading">
                 AI正在思考中，请稍候...
             </div>
@@ -604,7 +679,7 @@
                     <div class="control-group">
                         <label for="aiAgentSelect">智能体类型</label>
                         <select id="aiAgentSelect">
-                            <option value="3">智能对话体（Auto）</option>
+                            <option value="3">Auto Agent - 自动化智能代理助手（智能对话体）</option>
                         </select>
                     </div>
                     <div class="control-group">
@@ -615,6 +690,14 @@
                             <option value="3" selected>3步</option>
                             <option value="5">5步</option>
                             <option value="10">10步</option>
+                        </select>
+                    </div>
+                    <div class="control-group">
+                        <label for="exampleSelect">提问案例</label>
+                        <select id="exampleSelect">
+                            <option value="">请选择提问案例...</option>
+                            <option value="检索小傅哥的相关项目，列出一份学习计划">检索小傅哥的相关项目，列出一份学习计划</option>
+                            <option value="根据当前北京互联网程序员加班情况，收入，公司文化等，列出一份大学生推荐入职单位。">根据当前北京互联网程序员加班情况，收入，公司文化等，列出一份大学生推荐入职单位。</option>
                         </select>
                     </div>
                 </div>
@@ -629,8 +712,13 @@
         </div>
     </div>
     <script>
-        // 生成唯一的会话ID
-        const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        // 生成唯一的会话ID的函数
+        function generateSessionId() {
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+        
+        // 初始化会话ID
+        let sessionId = generateSessionId();
         document.getElementById('sessionId').textContent = sessionId;
 
         let isConnected = false;
@@ -716,6 +804,10 @@
             // 显示加载状态
             document.getElementById('loading').style.display = 'block';
 
+            // 每次对话生成新的会话ID
+            sessionId = generateSessionId();
+            document.getElementById('sessionId').textContent = sessionId;
+            
             // 准备请求数据
             const requestData = {
                 aiAgentId: document.getElementById('aiAgentSelect').value,
@@ -744,6 +836,18 @@
 
                 // 清空当前步骤消息缓存
                 currentStepMessages.clear();
+                
+                // 清空之前的AI消息（保留欢迎消息）
+                const thinkingDiv = document.getElementById('thinkingMessages');
+                const resultDiv = document.getElementById('resultMessages');
+                
+                // 清空思考面板（保留第一条欢迎消息）
+                const thinkingChildren = Array.from(thinkingDiv.children);
+                thinkingChildren.slice(1).forEach(child => child.remove());
+                
+                // 清空结果面板（保留第一条欢迎消息）
+                const resultChildren = Array.from(resultDiv.children);
+                resultChildren.slice(1).forEach(child => child.remove());
 
                 isConnected = true;
 
@@ -817,7 +921,16 @@
 
         // 添加阶段消息
         function addStageMessage(type, subType, content, step) {
-            const messagesDiv = document.getElementById('messages');
+            // 根据消息类型决定显示在哪个面板
+            let targetContainer;
+            if (type === 'summary' || type === 'completed') {
+                // 总结和完成消息显示在右侧结果面板
+                targetContainer = document.getElementById('resultMessages');
+            } else {
+                // 其他消息（分析、执行、监督等）显示在左侧思考面板
+                targetContainer = document.getElementById('thinkingMessages');
+            }
+
             const messageDiv = document.createElement('div');
             messageDiv.className = 'message ai-message';
 
@@ -845,34 +958,39 @@
                 </div>
             `;
             
-            messagesDiv.appendChild(messageDiv);
+            targetContainer.appendChild(messageDiv);
             
             // 高亮代码块
             messageDiv.querySelectorAll('pre code').forEach((block) => {
                 hljs.highlightElement(block);
             });
             
-            scrollToBottom();
+            // 滚动到对应面板的底部
+            scrollToBottom(targetContainer);
             return messageDiv;
         }
 
         // Add user message to chat area
         function addMessage(content, type) {
             if (type === 'user') {
-                const messagesDiv = document.getElementById('messages');
-                const messageDiv = document.createElement('div');
-                messageDiv.className = 'message user-message';
+                // 用户消息同时显示在两个面板的顶部
+                const thinkingDiv = document.getElementById('thinkingMessages');
+                const resultDiv = document.getElementById('resultMessages');
+                
+                [thinkingDiv, resultDiv].forEach(container => {
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message user-message';
 
-                messageDiv.innerHTML = `
-                    <div class="message-avatar">您</div>
-                    <div class="message-content">
-                        <strong>您:</strong>
-                        <span class="ai-content">${content}</span>
-                    </div>
-                `;
-                messagesDiv.appendChild(messageDiv);
-                scrollToBottom();
-                return messageDiv;
+                    messageDiv.innerHTML = `
+                        <div class="message-avatar">您</div>
+                        <div class="message-content">
+                            <strong>您:</strong>
+                            <span class="ai-content">${content}</span>
+                        </div>
+                    `;
+                    container.appendChild(messageDiv);
+                    scrollToBottom(container);
+                });
             } else {
                 // AI消息使用addStageMessage处理
                 return addStageMessage('analysis', null, content, null);
@@ -880,9 +998,16 @@
         }
 
         // Scroll to bottom of messages
-        function scrollToBottom() {
-            const messagesDiv = document.getElementById('messages');
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        function scrollToBottom(container) {
+            if (!container) {
+                // 如果没有指定容器，滚动两个面板
+                const thinkingDiv = document.getElementById('thinkingMessages');
+                const resultDiv = document.getElementById('resultMessages');
+                thinkingDiv.scrollTop = thinkingDiv.scrollHeight;
+                resultDiv.scrollTop = resultDiv.scrollHeight;
+            } else {
+                container.scrollTop = container.scrollHeight;
+            }
         }
 
         // Send message on Enter key press
@@ -890,6 +1015,16 @@
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 sendMessage();
+            }
+        });
+
+        // Handle example selection
+        document.getElementById('exampleSelect').addEventListener('change', function() {
+            const selectedExample = this.value;
+            if (selectedExample) {
+                document.getElementById('messageInput').value = selectedExample;
+                // Reset the select to placeholder
+                this.value = '';
             }
         });
 
