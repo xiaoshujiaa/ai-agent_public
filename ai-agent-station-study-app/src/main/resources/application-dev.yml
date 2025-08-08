@@ -45,6 +45,10 @@ spring:
     openai:
       base-url: https://apis.itedus.cn
       api-key: sk-sLvFUs1wSIgtbWcE03464f199d254cFcA3A5F2A353C8EdDe
+    agent:
+      auto-config:
+        enabled: true
+        client-ids: 3101,3102,3103,3104
 
 # 日志
 logging:
