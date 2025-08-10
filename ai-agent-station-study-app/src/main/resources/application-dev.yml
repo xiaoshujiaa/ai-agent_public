@@ -1,5 +1,5 @@
 server:
-  port: 8091
+  port: 8099
 
 # 线程池配置
 thread:
@@ -48,7 +48,8 @@ spring:
     agent:
       auto-config:
         enabled: true
-        client-ids: 3101,3102,3103,3104
+#        client-ids: 4101,4102,4103,4104
+        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104
 
 # 日志
 logging:

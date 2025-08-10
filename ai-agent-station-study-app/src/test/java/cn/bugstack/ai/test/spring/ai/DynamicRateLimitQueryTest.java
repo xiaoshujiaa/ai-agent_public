@@ -43,7 +43,7 @@ public class DynamicRateLimitQueryTest {
     public void init() {
         OpenAiApi openAiApi = OpenAiApi.builder()
                 .baseUrl("https://apis.itedus.cn")
-                .apiKey("sk-iL1clxGn4nsegwFS8822Ba0eB5D1461eA0845360Eb9fFfFc")
+                .apiKey("sk-k6dvxKUVTtjuRquKF6B1E15574794cF9B6006b9cA61bBaD2")
                 .completionsPath("v1/chat/completions")
                 .embeddingsPath("v1/embeddings")
                 .build();
@@ -52,7 +52,7 @@ public class DynamicRateLimitQueryTest {
                 .openAiApi(openAiApi)
                 .defaultOptions(OpenAiChatOptions.builder()
                         .model("gpt-4o-mini")
-                        .toolCallbacks(new SyncMcpToolCallbackProvider(stdioMcpClientElasticsearch()).getToolCallbacks())
+                        .toolCallbacks(new SyncMcpToolCallbackProvider(stdioMcpClientElasticsearch2()).getToolCallbacks())
                         .build())
                 .build();
     }
@@ -73,6 +73,30 @@ public class DynamicRateLimitQueryTest {
         var init = mcpClient.initialize();
         System.out.println("Stdio MCP Initialized: " + init);
         return mcpClient;
+    }
+
+    public McpSyncClient stdioMcpClientElasticsearch2() {
+        Map<String, String> env = new HashMap<>();
+        env.put("ES_HOST", "http://192.168.1.110:9200");
+        env.put("ES_API_KEY", "none");
+        // 禁用OpenTelemetry以避免日志干扰JSON-RPC通信
+//        env.put("OTEL_SDK_DISABLED", "true");
+//        env.put("NODE_OPTIONS", "--no-warnings");
+
+        var stdioParams = ServerParameters.builder("npx")
+                .args("-y", "@awesome-ai/elasticsearch-mcp")
+                .env(env)
+                .build();
+
+        var mcpClient = McpClient.sync(new StdioClientTransport(stdioParams))
+                .requestTimeout(Duration.ofSeconds(100)).build();
+
+        var init = mcpClient.initialize();
+
+        System.out.println("Stdio MCP Initialized: " + init);
+
+        return mcpClient;
+
     }
 
     /**
