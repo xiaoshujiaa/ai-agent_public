@@ -44,12 +44,13 @@ spring:
   ai:
     openai:
       base-url: https://apis.itedus.cn
-      api-key: sk-LMVN0AS4CNoBXB1oB848CaD2F46e424aA37e8c8eD54765Cb
+      api-key: sk-69LpymflbYpzjYAQ3c96Ab2b0a7c4d20A24eD2B1340847Eb
     agent:
       auto-config:
         enabled: false
+        client-ids: 2101,2102,2103
 #        client-ids: 4101,4102,4103,4104
-        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104,5101,5102,5103,5104
+#        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104,5101,5102,5103,5104
 #        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104
 
 # 日志
