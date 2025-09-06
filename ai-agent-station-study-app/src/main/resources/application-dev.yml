@@ -44,10 +44,10 @@ spring:
   ai:
     openai:
       base-url: https://apis.itedus.cn
-      api-key: sk-69LpymflbYpzjYAQ3c96Ab2b0a7c4d20A24eD2B1340847Eb
+      api-key: sk-orVCraJLsWahfXDr834529D3B3E94a0aB5629f3a2fFeBe99
     agent:
       auto-config:
-        enabled: false
+        enabled: true
         client-ids: 2101,2102,2103
 #        client-ids: 4101,4102,4103,4104
 #        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104,5101,5102,5103,5104

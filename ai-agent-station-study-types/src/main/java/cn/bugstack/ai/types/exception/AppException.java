@@ -3,10 +3,13 @@ package cn.bugstack.ai.types.exception;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
+import java.io.Serial;
+
 @EqualsAndHashCode(callSuper = true)
 @Data
 public class AppException extends RuntimeException {
 
+    @Serial
     private static final long serialVersionUID = 5317680961212299217L;
 
     /** 异常码 */
@@ -37,7 +40,7 @@ public class AppException extends RuntimeException {
 
     @Override
     public String toString() {
-        return "cn.bugstack.ai.x.api.types.exception.XApiException{" +
+        return "cn.bugstack.ai.types.exception.AppException{" +
                 "code='" + code + '\'' +
                 ", info='" + info + '\'' +
                 '}';
