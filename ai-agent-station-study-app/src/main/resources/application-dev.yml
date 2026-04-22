@@ -17,24 +17,36 @@ spring:
   datasource:
     mysql:
       username: root
-      password: 12345678
-      url: jdbc:mysql://127.0.0.1:3306/ai-agent-station-study?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true
+      password: 123456
+      url: jdbc:mysql://223.109.140.28:13306/ai-agent-station-study?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true
       driver-class-name: com.mysql.cj.jdbc.Driver
       type: com.zaxxer.hikari.HikariDataSource
       hikari:
         pool-name: Retail_HikariCP
-        minimum-idle: 15 #最小空闲连接数量
-        idle-timeout: 180000 #空闲连接存活最大时间，默认600000（10分钟）
-        maximum-pool-size: 25 #连接池最大连接数，默认是10
-        auto-commit: true  #此属性控制从池返回的连接的默认自动提交行为,默认值：true
-        max-lifetime: 1800000 #此属性控制池中连接的最长生命周期，值0表示无限生命周期，默认1800000即30分钟
-        connection-timeout: 30000 #数据库连接超时时间,默认30秒，即30000
+        minimum-idle: 15
+        maximum-pool-size: 25
+        auto-commit: true
+        connection-timeout: 30000
         connection-test-query: SELECT 1
+
+        # === 👇 核心修改区域 👇 ===
+
+        # 1. 缩短最大生命周期：从 30 分钟砍到 3 分钟 (180000ms)
+        # 必须比数据库和云服务器的超时时间短！让 HikariCP 在它被云服务器杀掉之前，主动把它换掉。
+        max-lifetime: 180000
+
+        # 2. 缩短空闲超时：从 3 分钟砍到 1 分钟 (60000ms)
+        # 官方要求 idle-timeout 必须明显小于 max-lifetime。让多余的空闲连接尽早释放，节约内存。
+        idle-timeout: 60000
+
+        # 3. 新增保活心跳：30秒 (30000ms)
+        # 这是防掉线的终极武器！每 30 秒向数据库发一个微小的探针（利用你配置的 SELECT 1），告诉云服务器防火墙：“我还活着，别踢我！”
+        keepalive-time: 30000
     pgvector:
       driver-class-name: org.postgresql.Driver
       username: postgres
       password: postgres
-      url: jdbc:postgresql://192.168.1.108:15432/ai-rag-knowledge
+      url: jdbc:postgresql://223.109.140.28:15432/ai-rag-knowledge
       type: com.zaxxer.hikari.HikariDataSource
       hikari:
         maximum-pool-size: 5
@@ -48,7 +60,8 @@ spring:
     agent:
       auto-config:
         enabled: true
-        client-ids: 2101,2102,2103
+#        client-ids: 2101,2102,2103
+        client-ids: 2101,2102,2103,3101,3102,3103,3104,4101,4102,4103,4104
 #        client-ids: 4101,4102,4103,4104
 #        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104,5101,5102,5103,5104
 #        client-ids: 3101,3102,3103,3104,4101,4102,4103,4104
