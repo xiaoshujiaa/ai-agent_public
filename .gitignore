@@ -39,3 +39,5 @@ build/
 /.idea/
 /ai-agent-station-study-app/data/
 /data/
+
+/ai-agent-station-study-app/src/main/resources/application-dev.yml

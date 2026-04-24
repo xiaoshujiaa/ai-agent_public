@@ -1,0 +1,58 @@
+server:
+  port: 8099
+
+# 线程池配置
+thread:
+  pool:
+    executor:
+      config:
+        core-pool-size: 20
+        max-pool-size: 50
+        keep-alive-time: 5000
+        block-queue-size: 5000
+        policy: CallerRunsPolicy
+
+# 数据库配置（请本地自行填写真实信息）
+spring:
+  datasource:
+    mysql:
+      username: 你的数据库账号
+      password: 你的数据库密码
+      url: jdbc:mysql://你的数据库IP:端口/ai-agent-station-study?useUnicode=true&characterEncoding=utf8&autoReconnect=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Shanghai&useSSL=true
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      type: com.zaxxer.hikari.HikariDataSource
+      hikari:
+        pool-name: Retail_HikariCP
+        minimum-idle: 15
+        maximum-pool-size: 25
+        auto-commit: true
+        connection-timeout: 30000
+        connection-test-query: SELECT 1
+        max-lifetime: 180000
+        idle-timeout: 60000
+        keepalive-time: 30000
+    pgvector:
+      driver-class-name: org.postgresql.Driver
+      username: 你的PG账号
+      password: 你的PG密码
+      url: jdbc:postgresql://你的PG数据库IP:端口/ai-rag-knowledge
+      type: com.zaxxer.hikari.HikariDataSource
+      hikari:
+        maximum-pool-size: 5
+        minimum-idle: 2
+        idle-timeout: 30000
+        connection-timeout: 30000
+  ai:
+    openai:
+      base-url: 你的OpenAI接口地址
+      api-key: 你的OpenAI-API-KEY
+    agent:
+      auto-config:
+        enabled: true
+        client-ids: 2101,2102,2103,3101,3102,3103,3104,4101,4102,4103,4104
+
+# 日志
+logging:
+  level:
+    root: info
+  config: classpath:logback-spring.xml
